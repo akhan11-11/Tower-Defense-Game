@@ -66,11 +66,12 @@ text_font = pg.font.SysFont("Consolas", 24, bold = True)
 large_font = pg.font.SysFont("Consolas", 36)
 
 #function for outputting text onto the screen
-def draw_text(text, font, text_col, x, y):
+def draw_text(text, font, text_col, x, y): ## This function can be called to create text in a specified location based on certain events that occur throughout the game - G
   img = font.render(text, True, text_col)
   screen.blit(img, (x, y))
 
-def display_data():
+def display_data(): ## This function updates the screen for every repeat of the game loop.
+  ## The properties displayed include the panel background, panel border, logo, level text, health, money - G
   #draw panel
   pg.draw.rect(screen, "maroon", (c.SCREEN_WIDTH, 0, c.SIDE_PANEL, c.SCREEN_HEIGHT))
   pg.draw.rect(screen, "grey0", (c.SCREEN_WIDTH, 0, c.SIDE_PANEL, 400), 2)
@@ -84,34 +85,34 @@ def display_data():
   
 
 def create_turret(mouse_pos):
-  mouse_tile_x = mouse_pos[0] // c.TILE_SIZE #Finds the X cord of where your mouse is
-  mouse_tile_y = mouse_pos[1] // c.TILE_SIZE #Finds the Y cord of where your mouse is
-  #calculate the sequential number of the tile (The tiles counting number if you lined up  every square in one straight row. Done because game stores map as one long list instead of a 2D grid
+  mouse_tile_x = mouse_pos[0] // c.TILE_SIZE
+  mouse_tile_y = mouse_pos[1] // c.TILE_SIZE
+  #calculate the sequential number of the tile
   mouse_tile_num = (mouse_tile_y * c.COLS) + mouse_tile_x
-  #check if that tile is grass, 7 is a grass tile
+  #check if that tile is grass
   if world.tile_map[mouse_tile_num] == 7:
     #check that there isn't already a turret there
     space_is_free = True
-    for turret in turret_group: #Iterates through every turret thats been made
-      if (mouse_tile_x, mouse_tile_y) == (turret.tile_x, turret.tile_y): #Checks if there is already a turret that has been placed at those coordinates
+    for turret in turret_group:
+      if (mouse_tile_x, mouse_tile_y) == (turret.tile_x, turret.tile_y):
         space_is_free = False
     #if it is a free space then create turret
     if space_is_free == True:
-      new_turret = Turret(turret_spritesheets, mouse_tile_x, mouse_tile_y, shot_fx) #Will create turret if no turret already there
+      new_turret = Turret(turret_spritesheets, mouse_tile_x, mouse_tile_y, shot_fx)
       turret_group.add(new_turret)
       #deduct cost of turret
-      world.money -= c.BUY_COST #Lose money when you buy turret
+      world.money -= c.BUY_COST
 
 def select_turret(mouse_pos):
-  mouse_tile_x = mouse_pos[0] // c.TILE_SIZE #Gets x mouse position
-  mouse_tile_y = mouse_pos[1] // c.TILE_SIZE #Gets y mouse position
-  for turret in turret_group: #Iterates through all the turrets made
-    if (mouse_tile_x, mouse_tile_y) == (turret.tile_x, turret.tile_y): #Check if mouse coordinates align with the turret coordinates
+  mouse_tile_x = mouse_pos[0] // c.TILE_SIZE
+  mouse_tile_y = mouse_pos[1] // c.TILE_SIZE
+  for turret in turret_group:
+    if (mouse_tile_x, mouse_tile_y) == (turret.tile_x, turret.tile_y):
       return turret
 
 def clear_selection():
-  for turret in turret_group: #Iterate through turrets
-    turret.selected = False #the turret selected variable will be false, called in event handler
+  for turret in turret_group:
+    turret.selected = False
 
 #create world
 world = World(world_data, map_image)
@@ -123,24 +124,24 @@ enemy_group = pg.sprite.Group()
 turret_group = pg.sprite.Group()
 
 #create buttons
-turret_button = Button(c.SCREEN_WIDTH + 30, 120, buy_turret_image, True)
-cancel_button = Button(c.SCREEN_WIDTH + 50, 180, cancel_image, True)
-upgrade_button = Button(c.SCREEN_WIDTH + 5, 180, upgrade_turret_image, True)
-begin_button = Button(c.SCREEN_WIDTH + 60, 300, begin_image, True)
-restart_button = Button(310, 300, restart_image, True)
-fast_forward_button = Button(c.SCREEN_WIDTH + 50, 300, fast_forward_image, False)
+turret_button = Button(c.SCREEN_WIDTH + 30, 120, buy_turret_image, True) ## This creates the buy turret button with a single click attribute - G
+cancel_button = Button(c.SCREEN_WIDTH + 50, 180, cancel_image, True) ## This creates the cancel button with a single click attribute - G
+upgrade_button = Button(c.SCREEN_WIDTH + 5, 180, upgrade_turret_image, True) ## This creates the upgrade turret button with a single click attribute - G
+begin_button = Button(c.SCREEN_WIDTH + 60, 300, begin_image, True) ## This creates the begin button with a single click attribute - G
+restart_button = Button(310, 300, restart_image, True) ## This creates the restart button with a single click attribute - G
+fast_forward_button = Button(c.SCREEN_WIDTH + 50, 300, fast_forward_image, False) ## This creates the fast-forward button with a hold to click attribute - G
 
 #game loop
 run = True
-while run:
+while run: ## This will run the game until the loop is broken by game over being changed to true
 
-  clock.tick(c.FPS)
+  clock.tick(c.FPS) ## The clock/game speed is set using the FPS value from constants - G
 
   #########################
   # UPDATING SECTION
   #########################
 
-  if game_over == False:
+  if game_over == False: ## This section checks if the player won or lost the game, changing the value of game_outcome based on win/loss conditions - G
     #check if player has lost
     if world.health <= 0:
       game_over = True
@@ -151,11 +152,11 @@ while run:
       game_outcome = 1 #win
 
     #update groups
-    enemy_group.update(world)
+    enemy_group.update(world) ## These update methods allow the enemies and turrets to update their positions for every clock tick. For example, the enemies move closer to the waypoint
     turret_group.update(enemy_group, world)
 
     #highlight selected turret
-    if selected_turret:
+    if selected_turret: # This allows for upgradability of a certain turret object when it is clicked
       selected_turret.selected = True
 
   #########################
@@ -163,24 +164,24 @@ while run:
   #########################
 
   #draw level
-  world.draw(screen)
+  world.draw(screen) # Renders game ui - G
 
   #draw groups
-  enemy_group.draw(screen)
+  enemy_group.draw(screen) # renders enemies based on their updated properties
   for turret in turret_group:
     turret.draw(screen)
 
-  display_data()
+  display_data() ## Calls the function which draws the side panel displaying information about the game - G
 
-  if game_over == False:
+  if game_over == False: # Starts the game - G
     #check if the level has been started or not
     if level_started == False:
-      if begin_button.draw(screen):
+      if begin_button.draw(screen): ## Starts the level when the begin button is clicked. - G
         level_started = True
     else:
       #fast forward option
       world.game_speed = 1
-      if fast_forward_button.draw(screen):
+      if fast_forward_button.draw(screen): ## The world speed is doubled when the fast forward button is held, as its single_click quality is false.
         world.game_speed = 2
       #spawn enemies
       if pg.time.get_ticks() - last_enemy_spawn > c.SPAWN_COOLDOWN:
@@ -254,19 +255,19 @@ while run:
     if event.type == pg.QUIT:
       run = False
     #mouse click
-    if event.type == pg.MOUSEBUTTONDOWN and event.button == 1: #Checks if a left click was pressed
+    if event.type == pg.MOUSEBUTTONDOWN and event.button == 1:
       mouse_pos = pg.mouse.get_pos()
       #check if mouse is on the game area
-      if mouse_pos[0] < c.SCREEN_WIDTH and mouse_pos[1] < c.SCREEN_HEIGHT: #Any time you click the mouse and that click is inside the game window
-        #clear selected turrets, run every time you click anywhere on the map
+      if mouse_pos[0] < c.SCREEN_WIDTH and mouse_pos[1] < c.SCREEN_HEIGHT:
+        #clear selected turrets
         selected_turret = None
-        clear_selection() #Unhilights any previously clicked turret so you start fresh on every map click
-        if placing_turrets == True: #Checks if you are in placing mdode
+        clear_selection()
+        if placing_turrets == True:
           #check if there is enough money for a turret
           if world.money >= c.BUY_COST:
             create_turret(mouse_pos)
         else:
-          selected_turret = select_turret(mouse_pos) #If not in place ment mode, sees if you clicked on an existing turret and if you did, it's stored in selected_turret
+          selected_turret = select_turret(mouse_pos)
 
   #update display
   pg.display.flip()
