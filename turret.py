@@ -58,9 +58,9 @@ class Turret(pg.sprite.Sprite):
       return animation_list
     else:
       for x in range(c.ANIMATION_STEPS1):
-          temp_img = sprite_sheet.subsurface(x * size, 0, size, size)
-          animation_list.append(temp_img)
-          return animation_list
+        temp_img = sprite_sheet.subsurface(x * size, 0, size, size)
+        animation_list.append(temp_img)
+      return animation_list
 
   def update(self, enemy_group, world):
     #if target picked, play firing animation
@@ -92,12 +92,11 @@ class Turret(pg.sprite.Sprite):
           #play sound effect
           if self.upgrade_level == 5:
             self.shot_fx2.play()
-            break
           elif self.upgrade_level == 6:
             self.shot_fx3.play()
-            break
           else:
             self.shot_fx1.play()
+          break
 
   def play_animation(self):
     #update image

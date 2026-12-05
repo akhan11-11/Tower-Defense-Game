@@ -7,12 +7,12 @@ TURRET_DATA = [
   {
     #2
     "range": 110,
-    "cooldown": 1200,
+    "cooldown": 1250,
   },
   {
     #3
-    "range": 125,
-    "cooldown": 1000,
+    "range": 130,
+    "cooldown": 1050,
   },
   {
     #4
@@ -21,12 +21,12 @@ TURRET_DATA = [
   },
   {
     #5
-    "range": 175,
-    "cooldown": 800,
+    "range": 170,
+    "cooldown": 750,
   },
   {
     #6
     "range": 200,
-    "cooldown": 750,
+    "cooldown": 600,
   }
 ]

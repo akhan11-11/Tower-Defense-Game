@@ -75,6 +75,7 @@ enemy_images = {
 buy_turret_image = pg.image.load('assets/images/buttons/buy_turret.png').convert_alpha()
 cancel_image = pg.image.load('assets/images/buttons/cancel.png').convert_alpha()
 upgrade_turret_image = pg.image.load('assets/images/buttons/upgrade_turret.png').convert_alpha()
+xp_upgrade_image = pg.image.load('assets/images/buttons/upgrade_turret_xp.png').convert_alpha()
 begin_image = pg.image.load('assets/images/buttons/begin.png').convert_alpha()
 restart_image = pg.image.load('assets/images/buttons/restart.png').convert_alpha()
 fast_forward_image = pg.image.load('assets/images/buttons/fast_forward.png').convert_alpha()
@@ -163,6 +164,7 @@ turret_group = pg.sprite.Group()
 turret_button = Button(c.SCREEN_WIDTH + 30, 120, buy_turret_image, True) ## This creates the buy turret button with a single click attribute - G
 cancel_button = Button(c.SCREEN_WIDTH + 50, 180, cancel_image, True) ## This creates the cancel button with a single click attribute - G
 upgrade_button = Button(c.SCREEN_WIDTH + 5, 180, upgrade_turret_image, True) ## This creates the upgrade turret button with a single click attribute - G
+xp_upgrade_button = Button(c.SCREEN_WIDTH + 5, 180, xp_upgrade_image, True)
 begin_button = Button(c.SCREEN_WIDTH + 60, 295, begin_image, True) ## This creates the begin button with a single click attribute - G
 restart_button = Button(310, 300, restart_image, True) ## This creates the restart button with a single click attribute - G
 fast_forward_button = Button(c.SCREEN_WIDTH + 50, 345, fast_forward_image, True) ## This creates the fast-forward button with a hold to click attribute - G
@@ -246,7 +248,8 @@ while run: ## This will run the game until the loop is broken by game over being
       level_started = False
       last_enemy_spawn = pg.time.get_ticks()
       world.reset_level()
-      world.process_enemies()
+      if world.level <= c.TOTAL_LEVELS:
+        world.process_enemies()
 
     #draw buttons
     #button for placing turrets
@@ -268,7 +271,7 @@ while run: ## This will run the game until the loop is broken by game over being
     #if a turret is selected then show the upgrade button
     if selected_turret:
       #if a turret can be upgraded then show the upgrade button
-      if selected_turret.upgrade_level < c.TURRET_LEVELS:
+      if selected_turret.upgrade_level < c.GOLD_UPGRADE_MAX_LEVEL:
         #show cost of upgrade and draw the button
         draw_text(str(c.UPGRADE_COST), text_font, "grey100", c.SCREEN_WIDTH + 215, 195)
         #show current xp for turret
@@ -280,6 +283,16 @@ while run: ## This will run the game until the loop is broken by game over being
             selected_turret.upgrade()
             #RB: only place a turret if the player has enough money in World
             world.money -= c.UPGRADE_COST
+            #Stop this click from instantly firing the XP button
+            xp_upgrade_button.clicked = True
+      elif selected_turret.upgrade_level < c.TURRET_LEVELS:
+        # xp upgrade (levels 5-6)
+        xp_cost = c.XP_UPGRADE_COSTS[selected_turret.upgrade_level + 1]
+        draw_text(f' {str(selected_turret.xp)} / {str(xp_cost)} XP', text_font, "cyan", c.SCREEN_WIDTH + 10, 240)
+        if xp_upgrade_button.draw(screen):
+          if selected_turret.xp >= xp_cost:
+            selected_turret.xp -= xp_cost  # XP is spent, like gold
+            selected_turret.upgrade()
   else:
     pg.draw.rect(screen, "dodgerblue", (200, 200, 400, 200), border_radius = 30)
     if game_outcome == -1:
